@@ -44,16 +44,28 @@ export default defineConfig({
             buttonAriaLabel: '搜索笔记'
           },
           modal: {
-            noResultsText: '未找到相关内容',
+            displayDetails: '显示详细列表',
             resetButtonTitle: '清除查询条件',
+            resetButtonAriaLabel: '清除查询条件',
+            backButtonTitle: '关闭搜索',
+            noResultsText: '未找到相关内容',
             footer: {
               selectText: '选择',
+              selectKeyAriaLabel: '输入',
               navigateText: '切换',
-              closeText: '关闭'
+              navigateUpKeyAriaLabel: '向上',
+              navigateDownKeyAriaLabel: '向下',
+              closeText: '关闭',
+              closeKeyAriaLabel: '退出'
             }
           }
         }
       }
+    },
+
+    footer: {
+      message: '体系化沉淀嵌入式与计算机技术笔记',
+      copyright: '个人学习笔记'
     },
 
     docFooter: {
