@@ -12,6 +12,7 @@
 - [2 常见电子元器件](./hardware-circuit-basics#components)：电阻、电容、电感、继电器、电源及万用表使用
 - [3 模拟电路和半导体元器件](./hardware-circuit-basics#semiconductors)：二极管、三极管与 MOS 管导通特性
 - [4 典型用例](./hardware-circuit-basics#applications)：特种与普通电阻应用、电容滤波耦合与旁路
+- [5 附录](./hardware-circuit-basics#appendix)：常用电气符号速查与可调直流稳压电源使用
 
 ### [硬件电路基础习题集](./hardware-circuit-exercises)
 
