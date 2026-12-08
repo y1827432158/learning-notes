@@ -274,6 +274,20 @@
   background-color: var(--vp-c-text-3);
 }
 
+/* 正文原理图与示意图统一展示（兼容深色模式） */
+.vp-doc p > img {
+  display: block;
+  max-width: min(100%, 640px);
+  max-height: 460px;
+  width: auto;
+  height: auto;
+  margin: 0.9rem 0;
+  padding: 10px;
+  background-color: #ffffff;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+}
+
 /* ==========================================================================
    全局动效降级支持
    ========================================================================== */
