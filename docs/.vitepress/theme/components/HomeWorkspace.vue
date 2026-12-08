@@ -28,6 +28,7 @@ const indicatorWidth = ref(0)
 const indicatorReady = ref(false)
 
 const mainNoteHref = withBase('/embedded/hardware-circuit-basics')
+const exercisesHref = withBase('/embedded/hardware-circuit-exercises')
 
 const chapters: ChapterLink[] = [
   {
@@ -49,6 +50,19 @@ const chapters: ChapterLink[] = [
     title: '典型用例',
     subtitle: '分压、去耦、驱动与保护电路',
     href: withBase('/embedded/hardware-circuit-basics#applications')
+  }
+]
+
+const exerciseSets: ChapterLink[] = [
+  {
+    title: '习题一：电学基础与无源器件',
+    subtitle: '15 题 · 物理量、定律、阻容识读与节点电压',
+    href: withBase('/embedded/hardware-circuit-exercises#set-1')
+  },
+  {
+    title: '习题二：半导体器件与电路计算',
+    subtitle: '10 题 · 二极管、三极管、MOSFET 与符号识别',
+    href: withBase('/embedded/hardware-circuit-exercises#set-2')
   }
 ]
 
@@ -208,6 +222,38 @@ watch(activeTab, () => {
         </div>
       </article>
 
+      <article class="note-card">
+        <div class="note-card-top">
+          <div class="note-card-meta">配套自测 · 25 题</div>
+          <h2 class="note-card-title">硬件电路基础习题集</h2>
+          <p class="note-card-summary">
+            覆盖电学基础、无源器件识读、节点电压与半导体导通特性，支持隐藏答案自测与本地掌握进度打卡。
+          </p>
+          <a :href="exercisesHref" class="note-primary-link">
+            <span>开始刷题</span>
+            <span class="arrow-glyph" aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="note-card-divider" />
+
+        <div class="chapter-grid" role="list" aria-label="习题分组入口">
+          <a
+            v-for="item in exerciseSets"
+            :key="item.href"
+            :href="item.href"
+            class="chapter-item"
+            role="listitem"
+          >
+            <div class="chapter-text">
+              <span class="chapter-title">{{ item.title }}</span>
+              <span class="chapter-subtitle">{{ item.subtitle }}</span>
+            </div>
+            <span class="chapter-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+
       <div v-if="showUpcoming" class="upcoming-section">
         <span class="upcoming-label">后续计划</span>
         <span class="upcoming-list">{{ upcomingTopics.join(' / ') }}</span>
@@ -294,6 +340,12 @@ watch(activeTab, () => {
   transition:
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
     width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.workspace-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .note-card {

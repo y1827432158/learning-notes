@@ -13,6 +13,13 @@
 - [3 模拟电路和半导体元器件](./hardware-circuit-basics#semiconductors)：二极管、三极管与 MOS 管导通特性
 - [4 典型用例](./hardware-circuit-basics#applications)：特种与普通电阻应用、电容滤波耦合与旁路
 
+### [硬件电路基础习题集](./hardware-circuit-exercises)
+
+配套课堂笔记的自测练习，共 25 题，支持折叠答案与本地打卡进度。
+
+- [习题一：电学基础与无源器件](./hardware-circuit-exercises#set-1)：基本物理量、交直流电、欧姆定律、电阻与电容识读及节点电压计算（15 题）
+- [习题二：半导体器件与电路计算](./hardware-circuit-exercises#set-2)：继电器、二极管、三极管、MOSFET 导通特性、LED 限流电阻与器件符号识别（10 题）
+
 ## 后续规划
 
 - C 语言与嵌入式编程规范

@@ -24,7 +24,8 @@ export default defineConfig({
           text: '嵌入式开发',
           items: [
             { text: '专栏导览', link: '/embedded/' },
-            { text: '硬件电路基础', link: '/embedded/hardware-circuit-basics' }
+            { text: '硬件电路基础', link: '/embedded/hardware-circuit-basics' },
+            { text: '硬件电路基础习题', link: '/embedded/hardware-circuit-exercises' }
           ]
         }
       ]
