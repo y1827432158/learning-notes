@@ -100,7 +100,7 @@ $$
 
 <ExerciseItem id="s1-q11" num="11" title="读出如下电阻的值" score="20 分">
 
-![贴片电阻读数题图](./images/01-01.jpg)
+![贴片电阻读数题图](./images/01-01.webp)
 
 <template #answer>
 
@@ -134,7 +134,7 @@ $$
 
 <ExerciseItem id="s1-q14" num="14" title="读出如下电容的容量">
 
-![电容容量读数题图](./images/01-02.jpg)
+![电容容量读数题图](./images/01-02.webp)
 
 <template #answer>
 
@@ -148,7 +148,7 @@ $$
 
 <ExerciseItem id="s1-q15" num="15" title="计算下面三个点的电压" score="10 分">
 
-![三点电压计算电路图](./images/01-03.png)
+![三点电压计算电路图](./images/01-03.webp)
 
 <template #answer>
 
@@ -244,7 +244,7 @@ $$
 
 <ExerciseItem id="s2-q10" num="10" title="写出以下符号对应的半导体器件">
 
-![半导体器件符号识别题图](./images/02-01.png)
+![半导体器件符号识别题图](./images/02-01.webp)
 
 <template #answer>
 
