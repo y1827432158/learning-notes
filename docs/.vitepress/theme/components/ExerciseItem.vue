@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withBase } from 'vitepress'
 import { computed, inject, onMounted, ref } from 'vue'
 import type { ExerciseContext } from './ExerciseBoard.vue'
 
@@ -7,7 +8,13 @@ const props = defineProps<{
   num: string | number
   title: string
   score?: string
+  reviewHref?: string
+  reviewLabel?: string
 }>()
+
+const resolvedReviewHref = computed(() =>
+  props.reviewHref ? withBase(props.reviewHref) : ''
+)
 
 const ctx = inject<ExerciseContext | null>('exercise-board-context', null)
 const localRevealed = ref(false)
@@ -52,6 +59,7 @@ function handleToggleMastered() {
 
 <template>
   <article
+    :id="id"
     v-show="isVisible"
     class="exercise-card"
     :class="{ 'is-mastered': isMastered }"
@@ -96,6 +104,12 @@ function handleToggleMastered() {
       <div class="answer-content">
         <slot name="answer" />
       </div>
+      <div v-if="resolvedReviewHref" class="answer-review">
+        <a :href="resolvedReviewHref" class="review-link">
+          <span>{{ reviewLabel || '回看知识点' }}</span>
+          <span class="review-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
   </article>
 </template>
@@ -107,7 +121,15 @@ function handleToggleMastered() {
   background-color: var(--vp-c-bg-soft);
   border: 1px solid var(--vp-c-divider);
   border-radius: 12px;
-  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  scroll-margin-top: calc(var(--vp-nav-height, 64px) + 20px);
+  transition:
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.exercise-card:target {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 3px var(--vp-c-brand-soft);
 }
 
 .exercise-card.is-mastered {
@@ -296,6 +318,38 @@ function handleToggleMastered() {
 .answer-content :deep(ul:last-child),
 .answer-content :deep(ol:last-child) {
   margin-bottom: 0;
+}
+
+.answer-review {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--vp-c-divider);
+}
+
+.review-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+  transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.review-link:hover {
+  color: var(--vp-c-brand-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.review-arrow {
+  display: inline-block;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.review-link:hover .review-arrow {
+  transform: translateX(3px);
 }
 
 @media (max-width: 640px) {

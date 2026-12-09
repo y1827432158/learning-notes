@@ -60,7 +60,7 @@
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q7" num="07" title="欧姆定律">
+<ExerciseItem id="s1-q7" num="07" title="欧姆定律" review-href="/embedded/hardware-circuit-basics#_1-欧姆定律">
 <template #answer>
 
 $$
@@ -98,7 +98,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q11" num="11" title="读出如下电阻的值" score="20 分">
+<ExerciseItem id="s1-q11" num="11" title="读出如下电阻的值" score="20 分" review-href="/embedded/hardware-circuit-basics#_3-阻值识别">
 
 ![贴片电阻读数题图](./images/01-01.webp)
 
@@ -232,7 +232,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s2-q9" num="09" title="现有 LED，工作电压 2V，工作电流 10mA，有 5V 电源供电，点亮该 LED 需要串联多大的电阻？">
+<ExerciseItem id="s2-q9" num="09" title="现有 LED，工作电压 2V，工作电流 10mA，有 5V 电源供电，点亮该 LED 需要串联多大的电阻？" review-href="/embedded/hardware-circuit-basics#_2-普通电阻应用">
 <template #answer>
 
 $$

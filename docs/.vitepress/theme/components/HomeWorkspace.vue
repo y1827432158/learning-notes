@@ -15,20 +15,50 @@ interface ChapterLink {
   href: string
 }
 
-const tabs: TabItem[] = [
-  { key: 'all', label: '全部' },
+interface ReadingProgress {
+  title: string
+  href: string
+}
+
+const READING_STORAGE_KEY = 'learning-notes-reading-v1'
+const EXERCISE_STORAGE_KEY = 'hardware-circuit-exercises-v1'
+const TOTAL_EXERCISES = 25
+
+const categories: TabItem[] = [
   { key: 'embedded', label: '嵌入式开发' }
 ]
 
-const activeTab = ref<CategoryKey>('all')
+const showCategoryFilter = computed(() => categories.length > 1)
+
+const tabs = computed<TabItem[]>(() =>
+  showCategoryFilter.value
+    ? [{ key: 'all', label: '全部' }, ...categories]
+    : categories
+)
+
+const activeTab = ref<CategoryKey>(showCategoryFilter.value ? 'all' : categories[0].key)
 const tablistRef = ref<HTMLElement | null>(null)
 const tabRefs = ref<(HTMLButtonElement | null)[]>([])
 const indicatorLeft = ref(0)
 const indicatorWidth = ref(0)
 const indicatorReady = ref(false)
 
+const lastRead = ref<ReadingProgress | null>(null)
+const masteredCount = ref(0)
+
 const mainNoteHref = withBase('/embedded/hardware-circuit-basics')
 const exercisesHref = withBase('/embedded/hardware-circuit-exercises')
+
+const unmasteredCount = computed(() => Math.max(0, TOTAL_EXERCISES - masteredCount.value))
+const hasExerciseProgress = computed(() => masteredCount.value > 0)
+const hasResumeItems = computed(() => Boolean(lastRead.value || hasExerciseProgress.value))
+
+const exerciseResumeText = computed(() => {
+  if (unmasteredCount.value > 0) {
+    return `继续练习：还有 ${unmasteredCount.value} 题未掌握`
+  }
+  return `继续练习：${TOTAL_EXERCISES} 题已全部掌握`
+})
 
 const chapters: ChapterLink[] = [
   {
@@ -72,14 +102,48 @@ const upcomingTopics = [
   'FreeRTOS 任务调度'
 ]
 
-const showUpcoming = computed(() => activeTab.value === 'all')
+const showUpcoming = computed(() => !showCategoryFilter.value || activeTab.value === 'all')
+
+function loadLocalProgress() {
+  if (typeof window === 'undefined') return
+
+  try {
+    const rawRead = window.localStorage.getItem(READING_STORAGE_KEY)
+    if (rawRead) {
+      const parsed = JSON.parse(rawRead) as { path?: unknown; hash?: unknown; title?: unknown }
+      if (typeof parsed.path === 'string' && typeof parsed.title === 'string' && parsed.title.trim()) {
+        const hash = typeof parsed.hash === 'string' ? parsed.hash : ''
+        lastRead.value = {
+          title: parsed.title.trim(),
+          href: withBase(`${parsed.path}${hash}`)
+        }
+      }
+    }
+  } catch {
+    // 忽略无效阅读记录
+  }
+
+  try {
+    const rawExercise = window.localStorage.getItem(EXERCISE_STORAGE_KEY)
+    if (rawExercise) {
+      const parsed = JSON.parse(rawExercise)
+      if (Array.isArray(parsed)) {
+        const uniqueIds = new Set(parsed.filter((item): item is string => typeof item === 'string'))
+        masteredCount.value = Math.min(TOTAL_EXERCISES, uniqueIds.size)
+      }
+    }
+  } catch {
+    // 忽略无效刷题记录
+  }
+}
 
 function setTabRef(el: HTMLButtonElement | null, index: number) {
   tabRefs.value[index] = el
 }
 
 function updateIndicator() {
-  const index = tabs.findIndex((t) => t.key === activeTab.value)
+  if (!showCategoryFilter.value) return
+  const index = tabs.value.findIndex((t) => t.key === activeTab.value)
   const target = tabRefs.value[index]
   if (!target) return
   indicatorLeft.value = target.offsetLeft
@@ -92,20 +156,21 @@ function selectTab(key: CategoryKey) {
 }
 
 function handleTabKeydown(event: KeyboardEvent, index: number) {
+  const list = tabs.value
   let nextIndex = index
   if (event.key === 'ArrowRight') {
-    nextIndex = (index + 1) % tabs.length
+    nextIndex = (index + 1) % list.length
   } else if (event.key === 'ArrowLeft') {
-    nextIndex = (index - 1 + tabs.length) % tabs.length
+    nextIndex = (index - 1 + list.length) % list.length
   } else if (event.key === 'Home') {
     nextIndex = 0
   } else if (event.key === 'End') {
-    nextIndex = tabs.length - 1
+    nextIndex = list.length - 1
   } else {
     return
   }
   event.preventDefault()
-  activeTab.value = tabs[nextIndex].key
+  activeTab.value = list[nextIndex].key
   nextTick(() => {
     tabRefs.value[nextIndex]?.focus()
   })
@@ -114,16 +179,19 @@ function handleTabKeydown(event: KeyboardEvent, index: number) {
 let resizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
-  nextTick(() => {
-    updateIndicator()
-  })
-  if (typeof ResizeObserver !== 'undefined' && tablistRef.value) {
-    resizeObserver = new ResizeObserver(() => {
+  loadLocalProgress()
+  if (showCategoryFilter.value) {
+    nextTick(() => {
       updateIndicator()
     })
-    resizeObserver.observe(tablistRef.value)
+    if (typeof ResizeObserver !== 'undefined' && tablistRef.value) {
+      resizeObserver = new ResizeObserver(() => {
+        updateIndicator()
+      })
+      resizeObserver.observe(tablistRef.value)
+    }
+    window.addEventListener('resize', updateIndicator, { passive: true })
   }
-  window.addEventListener('resize', updateIndicator, { passive: true })
 })
 
 onUnmounted(() => {
@@ -151,6 +219,7 @@ watch(activeTab, () => {
     </header>
 
     <div
+      v-if="showCategoryFilter"
       ref="tablistRef"
       class="category-tablist"
       role="tablist"
@@ -184,23 +253,46 @@ watch(activeTab, () => {
       />
     </div>
 
+    <div v-if="hasResumeItems" class="resume-bar" aria-label="继续上次学习">
+      <a
+        v-if="lastRead"
+        :href="lastRead.href"
+        class="resume-chip"
+      >
+        <span class="resume-dot" aria-hidden="true" />
+        <span class="resume-text">继续阅读：{{ lastRead.title }}</span>
+        <span class="resume-arrow" aria-hidden="true">→</span>
+      </a>
+      <a
+        v-if="hasExerciseProgress"
+        :href="exercisesHref"
+        class="resume-chip"
+      >
+        <span class="resume-dot is-secondary" aria-hidden="true" />
+        <span class="resume-text">{{ exerciseResumeText }}</span>
+        <span class="resume-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+
     <div
       id="workspace-panel"
-      role="tabpanel"
-      :aria-labelledby="`tab-${activeTab}`"
+      :role="showCategoryFilter ? 'tabpanel' : undefined"
+      :aria-labelledby="showCategoryFilter ? `tab-${activeTab}` : undefined"
       class="workspace-panel"
     >
-      <article class="note-card">
+      <article class="note-card is-primary">
         <div class="note-card-top">
-          <div class="note-card-meta">嵌入式开发</div>
+          <div class="note-card-meta">嵌入式开发 · 主线笔记</div>
           <h2 class="note-card-title">硬件电路基础</h2>
           <p class="note-card-summary">
             从电学基本物理量、无源器件特性到二极管与 MOSFET 开关电路，构建单片机与嵌入式硬件分析所需的底层直觉。
           </p>
-          <a :href="mainNoteHref" class="note-primary-link">
-            <span>开始阅读</span>
-            <span class="arrow-glyph" aria-hidden="true">→</span>
-          </a>
+          <div class="card-actions">
+            <a :href="mainNoteHref" class="cta-primary">
+              <span>开始学习</span>
+              <span class="arrow-glyph" aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
 
         <div class="note-card-divider" />
@@ -222,17 +314,24 @@ watch(activeTab, () => {
         </div>
       </article>
 
-      <article class="note-card">
+      <article class="note-card is-secondary">
         <div class="note-card-top">
-          <div class="note-card-meta">配套自测 · 25 题</div>
-          <h2 class="note-card-title">硬件电路基础习题集</h2>
+          <div class="note-card-meta-row">
+            <span class="note-card-meta is-muted">配套自测 · 25 题</span>
+            <span v-if="hasExerciseProgress" class="progress-badge">
+              已掌握 {{ masteredCount }} / {{ TOTAL_EXERCISES }}
+            </span>
+          </div>
+          <h2 class="note-card-title is-secondary">硬件电路基础习题集</h2>
           <p class="note-card-summary">
             覆盖电学基础、无源器件识读、节点电压与半导体导通特性，支持隐藏答案自测与本地掌握进度打卡。
           </p>
-          <a :href="exercisesHref" class="note-primary-link">
-            <span>开始刷题</span>
-            <span class="arrow-glyph" aria-hidden="true">→</span>
-          </a>
+          <div class="card-actions">
+            <a :href="exercisesHref" class="cta-secondary">
+              <span>开始刷题</span>
+              <span class="arrow-glyph" aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
 
         <div class="note-card-divider" />
@@ -342,21 +441,107 @@ watch(activeTab, () => {
     width 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.resume-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.resume-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider);
+  background-color: var(--vp-c-bg-elv);
+  color: var(--vp-c-text-1);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  transition:
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.resume-chip:hover {
+  border-color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.resume-chip:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+.resume-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--vp-c-brand-1);
+  flex-shrink: 0;
+}
+
+.resume-dot.is-secondary {
+  background-color: var(--vp-c-text-3);
+}
+
+.resume-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resume-arrow {
+  flex-shrink: 0;
+  color: var(--vp-c-text-3);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.resume-chip:hover .resume-arrow {
+  color: var(--vp-c-brand-1);
+  transform: translateX(3px);
+}
+
 .workspace-panel {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
 .note-card {
-  background-color: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
   border-radius: 12px;
   overflow: hidden;
 }
 
+.note-card.is-primary {
+  background-color: var(--vp-c-bg-elv);
+  border: 1px solid var(--vp-c-border);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.note-card.is-secondary {
+  background-color: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+}
+
 .note-card-top {
   padding: 24px 24px 20px;
+}
+
+.note-card-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .note-card-meta {
@@ -365,6 +550,24 @@ watch(activeTab, () => {
   color: var(--vp-c-brand-1);
   margin-bottom: 8px;
   letter-spacing: 0.01em;
+}
+
+.note-card-meta-row .note-card-meta {
+  margin-bottom: 0;
+}
+
+.note-card-meta.is-muted {
+  color: var(--vp-c-text-2);
+}
+
+.progress-badge {
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
+  padding: 2px 8px;
+  border-radius: 9999px;
 }
 
 .note-card-title {
@@ -377,6 +580,10 @@ watch(activeTab, () => {
   padding-top: 0;
 }
 
+.note-card-title.is-secondary {
+  font-size: 1.2rem;
+}
+
 .note-card-summary {
   margin: 0 0 18px;
   font-size: 0.9375rem;
@@ -384,34 +591,75 @@ watch(activeTab, () => {
   color: var(--vp-c-text-2);
 }
 
-.note-primary-link {
-  display: inline-flex;
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--vp-c-brand-1);
-  text-decoration: none;
-  transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  gap: 10px;
 }
 
-.note-primary-link .arrow-glyph {
+.cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  background-color: var(--vp-c-brand-1);
+  color: var(--cta-primary-text, #ffffff);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta-primary:hover {
+  background-color: var(--vp-c-brand-2);
+  color: var(--cta-primary-text, #ffffff);
+}
+
+.cta-primary .arrow-glyph,
+.cta-secondary .arrow-glyph {
   display: inline-block;
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.note-primary-link:hover {
-  color: var(--vp-c-brand-2);
-}
-
-.note-primary-link:hover .arrow-glyph {
+.cta-primary:hover .arrow-glyph,
+.cta-secondary:hover .arrow-glyph {
   transform: translateX(4px);
 }
 
-.note-primary-link:focus-visible {
+.cta-primary:focus-visible,
+.cta-secondary:focus-visible {
   outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 4px;
-  border-radius: 4px;
+  outline-offset: 3px;
+}
+
+.cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-border);
+  background-color: var(--vp-c-bg-elv);
+  color: var(--vp-c-text-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  transition:
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta-secondary:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
 }
 
 .note-card-divider {
@@ -524,7 +772,20 @@ watch(activeTab, () => {
   }
 
   .workspace-header {
-    margin-bottom: 24px;
+    margin-bottom: 20px;
+  }
+
+  .resume-bar {
+    flex-direction: column;
+  }
+
+  .resume-chip {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .resume-arrow {
+    margin-left: auto;
   }
 
   .note-card-top {
@@ -555,8 +816,12 @@ watch(activeTab, () => {
 @media (prefers-reduced-motion: reduce) {
   .category-tab,
   .category-indicator,
-  .note-primary-link,
-  .note-primary-link .arrow-glyph,
+  .resume-chip,
+  .resume-arrow,
+  .cta-primary,
+  .cta-secondary,
+  .cta-primary .arrow-glyph,
+  .cta-secondary .arrow-glyph,
   .chapter-item,
   .chapter-title,
   .chapter-arrow {
