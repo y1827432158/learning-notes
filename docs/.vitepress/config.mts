@@ -25,7 +25,9 @@ export default defineConfig({
           items: [
             { text: '专栏导览', link: '/embedded/' },
             { text: '硬件电路基础', link: '/embedded/hardware-circuit-basics' },
-            { text: '硬件电路基础习题', link: '/embedded/hardware-circuit-exercises' }
+            { text: '硬件电路基础习题', link: '/embedded/hardware-circuit-exercises' },
+            { text: '从零搭建计算机', link: '/embedded/computer-from-scratch' },
+            { text: '从零搭建计算机习题', link: '/embedded/computer-from-scratch-exercises' }
           ]
         }
       ]

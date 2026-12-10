@@ -20,9 +20,88 @@ interface ReadingProgress {
   href: string
 }
 
+interface CourseModule {
+  id: string
+  meta: string
+  title: string
+  summary: string
+  noteHref: string
+  exerciseHref: string
+  exerciseStorageKey: string
+  exerciseTotal: number
+  chapters: ChapterLink[]
+}
+
 const READING_STORAGE_KEY = 'learning-notes-reading-v1'
-const EXERCISE_STORAGE_KEY = 'hardware-circuit-exercises-v1'
-const TOTAL_EXERCISES = 25
+
+const courses: CourseModule[] = [
+  {
+    id: 'hardware-basics',
+    meta: '嵌入式开发 · 第 1 篇',
+    title: '硬件电路基础',
+    summary:
+      '从电学基本物理量、无源器件特性到二极管与 MOSFET 开关电路，构建单片机与嵌入式硬件分析所需的底层直觉。',
+    noteHref: withBase('/embedded/hardware-circuit-basics'),
+    exerciseHref: withBase('/embedded/hardware-circuit-exercises'),
+    exerciseStorageKey: 'hardware-circuit-exercises-v1',
+    exerciseTotal: 25,
+    chapters: [
+      {
+        title: '电学基础',
+        subtitle: '电压、电流、电阻与欧姆定律',
+        href: withBase('/embedded/hardware-circuit-basics#basics')
+      },
+      {
+        title: '常见电子元器件',
+        subtitle: '电阻、电容、电感与选型要点',
+        href: withBase('/embedded/hardware-circuit-basics#components')
+      },
+      {
+        title: '模拟电路和半导体元器件',
+        subtitle: '二极管、三极管与 MOSFET',
+        href: withBase('/embedded/hardware-circuit-basics#semiconductors')
+      },
+      {
+        title: '典型用例',
+        subtitle: '分压、去耦、驱动与保护电路',
+        href: withBase('/embedded/hardware-circuit-basics#applications')
+      }
+    ]
+  },
+  {
+    id: 'computer-from-scratch',
+    meta: '嵌入式开发 · 第 2 篇',
+    title: '从零搭建计算机',
+    summary:
+      '从二进制、逻辑门、加法器与寄存器出发，亲手搭建 8 位 ALU、指令集控制器与带 GPIO 的简易单片机，打通软硬件底层衔接。',
+    noteHref: withBase('/embedded/computer-from-scratch'),
+    exerciseHref: withBase('/embedded/computer-from-scratch-exercises'),
+    exerciseStorageKey: 'computer-from-scratch-exercises-v1',
+    exerciseTotal: 10,
+    chapters: [
+      {
+        title: '数字电路基础',
+        subtitle: '二进制、逻辑门、加法器与触发器',
+        href: withBase('/embedded/computer-from-scratch#digital-basics')
+      },
+      {
+        title: '计算机组成原理',
+        subtitle: '冯·诺依曼模型、三大总线与机器周期',
+        href: withBase('/embedded/computer-from-scratch#computer-org')
+      },
+      {
+        title: '设计简单单片机',
+        subtitle: '8 位 ALU、指令集、CU 与 GPIO 流水灯',
+        href: withBase('/embedded/computer-from-scratch#simple-mcu')
+      },
+      {
+        title: '常用数字芯片',
+        subtitle: '74 系列逻辑门、74HC245N、74HC138 与 DS1302',
+        href: withBase('/embedded/computer-from-scratch#digital-chips')
+      }
+    ]
+  }
+]
 
 const categories: TabItem[] = [
   { key: 'embedded', label: '嵌入式开发' }
@@ -44,55 +123,52 @@ const indicatorWidth = ref(0)
 const indicatorReady = ref(false)
 
 const lastRead = ref<ReadingProgress | null>(null)
-const masteredCount = ref(0)
+const masteredByCourse = ref<Record<string, number>>({})
 
-const mainNoteHref = withBase('/embedded/hardware-circuit-basics')
-const exercisesHref = withBase('/embedded/hardware-circuit-exercises')
-
-const unmasteredCount = computed(() => Math.max(0, TOTAL_EXERCISES - masteredCount.value))
-const hasExerciseProgress = computed(() => masteredCount.value > 0)
+const totalExercises = computed(() =>
+  courses.reduce((sum, item) => sum + item.exerciseTotal, 0)
+)
+const totalMastered = computed(() =>
+  courses.reduce((sum, item) => sum + (masteredByCourse.value[item.id] ?? 0), 0)
+)
+const totalUnmastered = computed(() => Math.max(0, totalExercises.value - totalMastered.value))
+const hasExerciseProgress = computed(() => totalMastered.value > 0)
 const hasResumeItems = computed(() => Boolean(lastRead.value || hasExerciseProgress.value))
 
-const exerciseResumeText = computed(() => {
-  if (unmasteredCount.value > 0) {
-    return `继续练习：还有 ${unmasteredCount.value} 题未掌握`
-  }
-  return `继续练习：${TOTAL_EXERCISES} 题已全部掌握`
+const resumeExerciseHref = computed(() => {
+  const nextCourse = courses.find(
+    (item) => (masteredByCourse.value[item.id] ?? 0) < item.exerciseTotal
+  )
+  return (nextCourse ?? courses[0]).exerciseHref
 })
 
-const chapters: ChapterLink[] = [
-  {
-    title: '电学基础',
-    subtitle: '电压、电流、电阻与欧姆定律',
-    href: withBase('/embedded/hardware-circuit-basics#basics')
-  },
-  {
-    title: '常见电子元器件',
-    subtitle: '电阻、电容、电感与选型要点',
-    href: withBase('/embedded/hardware-circuit-basics#components')
-  },
-  {
-    title: '模拟电路和半导体元器件',
-    subtitle: '二极管、三极管与 MOSFET',
-    href: withBase('/embedded/hardware-circuit-basics#semiconductors')
-  },
-  {
-    title: '典型用例',
-    subtitle: '分压、去耦、驱动与保护电路',
-    href: withBase('/embedded/hardware-circuit-basics#applications')
+const exerciseResumeText = computed(() => {
+  if (totalUnmastered.value > 0) {
+    return `继续练习：还有 ${totalUnmastered.value} 题未掌握`
   }
-]
+  return `继续练习：${totalExercises.value} 题已全部掌握`
+})
 
 const exerciseSets: ChapterLink[] = [
   {
-    title: '习题一：电学基础与无源器件',
-    subtitle: '15 题 · 物理量、定律、阻容识读与节点电压',
+    title: '硬件电路基础 · 习题一',
+    subtitle: '15 题 · 电学基础、阻容识读与节点电压',
     href: withBase('/embedded/hardware-circuit-exercises#set-1')
   },
   {
-    title: '习题二：半导体器件与电路计算',
+    title: '硬件电路基础 · 习题二',
     subtitle: '10 题 · 二极管、三极管、MOSFET 与符号识别',
     href: withBase('/embedded/hardware-circuit-exercises#set-2')
+  },
+  {
+    title: '从零搭建计算机 · Day 01~02',
+    subtitle: '6 题 · 逻辑门识图、冯·诺依曼、总线与 ALU',
+    href: withBase('/embedded/computer-from-scratch-exercises#day-1')
+  },
+  {
+    title: '从零搭建计算机 · Day 03',
+    subtitle: '4 题 · PC、GPIO 使能译码与 8 bit 机器指令',
+    href: withBase('/embedded/computer-from-scratch-exercises#day-3')
   }
 ]
 
@@ -123,18 +199,22 @@ function loadLocalProgress() {
     // 忽略无效阅读记录
   }
 
-  try {
-    const rawExercise = window.localStorage.getItem(EXERCISE_STORAGE_KEY)
-    if (rawExercise) {
-      const parsed = JSON.parse(rawExercise)
-      if (Array.isArray(parsed)) {
-        const uniqueIds = new Set(parsed.filter((item): item is string => typeof item === 'string'))
-        masteredCount.value = Math.min(TOTAL_EXERCISES, uniqueIds.size)
+  const nextMastered: Record<string, number> = {}
+  for (const course of courses) {
+    try {
+      const rawExercise = window.localStorage.getItem(course.exerciseStorageKey)
+      if (rawExercise) {
+        const parsed = JSON.parse(rawExercise)
+        if (Array.isArray(parsed)) {
+          const uniqueIds = new Set(parsed.filter((item): item is string => typeof item === 'string'))
+          nextMastered[course.id] = Math.min(course.exerciseTotal, uniqueIds.size)
+        }
       }
+    } catch {
+      // 忽略无效刷题记录
     }
-  } catch {
-    // 忽略无效刷题记录
   }
+  masteredByCourse.value = nextMastered
 }
 
 function setTabRef(el: HTMLButtonElement | null, index: number) {
@@ -265,7 +345,7 @@ watch(activeTab, () => {
       </a>
       <a
         v-if="hasExerciseProgress"
-        :href="exercisesHref"
+        :href="resumeExerciseHref"
         class="resume-chip"
       >
         <span class="resume-dot is-secondary" aria-hidden="true" />
@@ -280,16 +360,29 @@ watch(activeTab, () => {
       :aria-labelledby="showCategoryFilter ? `tab-${activeTab}` : undefined"
       class="workspace-panel"
     >
-      <article class="note-card is-primary">
+      <article
+        v-for="course in courses"
+        :key="course.id"
+        class="note-card is-primary"
+      >
         <div class="note-card-top">
-          <div class="note-card-meta">嵌入式开发 · 主线笔记</div>
-          <h2 class="note-card-title">硬件电路基础</h2>
+          <div class="note-card-meta-row">
+            <span class="note-card-meta">{{ course.meta }}</span>
+            <span v-if="(masteredByCourse[course.id] ?? 0) > 0" class="progress-badge">
+              已掌握 {{ masteredByCourse[course.id] }} / {{ course.exerciseTotal }}
+            </span>
+          </div>
+          <h2 class="note-card-title">{{ course.title }}</h2>
           <p class="note-card-summary">
-            从电学基本物理量、无源器件特性到二极管与 MOSFET 开关电路，构建单片机与嵌入式硬件分析所需的底层直觉。
+            {{ course.summary }}
           </p>
           <div class="card-actions">
-            <a :href="mainNoteHref" class="cta-primary">
+            <a :href="course.noteHref" class="cta-primary">
               <span>开始学习</span>
+              <span class="arrow-glyph" aria-hidden="true">→</span>
+            </a>
+            <a :href="course.exerciseHref" class="cta-secondary">
+              <span>配套自测（{{ course.exerciseTotal }} 题）</span>
               <span class="arrow-glyph" aria-hidden="true">→</span>
             </a>
           </div>
@@ -299,7 +392,7 @@ watch(activeTab, () => {
 
         <div class="chapter-grid" role="list" aria-label="章节快捷入口">
           <a
-            v-for="chapter in chapters"
+            v-for="chapter in course.chapters"
             :key="chapter.href"
             :href="chapter.href"
             class="chapter-item"
@@ -317,21 +410,15 @@ watch(activeTab, () => {
       <article class="note-card is-secondary">
         <div class="note-card-top">
           <div class="note-card-meta-row">
-            <span class="note-card-meta is-muted">配套自测 · 25 题</span>
+            <span class="note-card-meta is-muted">配套自测 · 共 {{ totalExercises }} 题</span>
             <span v-if="hasExerciseProgress" class="progress-badge">
-              已掌握 {{ masteredCount }} / {{ TOTAL_EXERCISES }}
+              已掌握 {{ totalMastered }} / {{ totalExercises }}
             </span>
           </div>
-          <h2 class="note-card-title is-secondary">硬件电路基础习题集</h2>
+          <h2 class="note-card-title is-secondary">每日一考习题集</h2>
           <p class="note-card-summary">
-            覆盖电学基础、无源器件识读、节点电压与半导体导通特性，支持隐藏答案自测与本地掌握进度打卡。
+            收录硬件电路基础与从零搭建计算机两套每日一考原题，支持折叠答案自测、本地进度打卡与知识点回跳。
           </p>
-          <div class="card-actions">
-            <a :href="exercisesHref" class="cta-secondary">
-              <span>开始刷题</span>
-              <span class="arrow-glyph" aria-hidden="true">→</span>
-            </a>
-          </div>
         </div>
 
         <div class="note-card-divider" />
