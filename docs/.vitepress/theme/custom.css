@@ -56,6 +56,11 @@
   --vp-local-search-bg: #131720;
 }
 
+html {
+  scrollbar-gutter: stable;
+  background-color: var(--vp-c-bg);
+}
+
 /* ==========================================================================
    导航栏滚动毛玻璃分离
    ========================================================================== */
@@ -359,6 +364,45 @@
   border-color: var(--vp-c-brand-1);
   color: var(--vp-c-brand-2);
   text-decoration: none;
+}
+
+/* ==========================================================================
+   本地搜索弹窗丝滑弹出动效
+   ========================================================================== */
+@keyframes vp-search-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vp-search-shell-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.VPLocalSearchBox .backdrop {
+  animation: vp-search-backdrop-in 180ms var(--ease-snappy) both;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.VPLocalSearchBox .shell {
+  animation: vp-search-shell-in 200ms var(--ease-snappy) both;
+  border: 1px solid var(--vp-c-divider);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+}
+
+.dark .VPLocalSearchBox .shell {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
 /* ==========================================================================
