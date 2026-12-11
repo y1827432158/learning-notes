@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { withBase } from 'vitepress'
-import { computed, inject, onMounted, ref } from 'vue'
+import { useData, useRoute, withBase } from 'vitepress'
+import { computed, inject, onMounted, onUnmounted, ref } from 'vue'
 import type { ExerciseContext } from './ExerciseBoard.vue'
+import { normalizeDocPath, setExerciseReturn } from '../utils/exerciseReturn'
 
 const props = defineProps<{
   id: string
@@ -12,6 +13,7 @@ const props = defineProps<{
   reviewLabel?: string
 }>()
 
+const { route, site } = { route: useRoute(), site: useData().site }
 const resolvedReviewHref = computed(() =>
   props.reviewHref ? withBase(props.reviewHref) : ''
 )
@@ -19,10 +21,58 @@ const resolvedReviewHref = computed(() =>
 const ctx = inject<ExerciseContext | null>('exercise-board-context', null)
 const localRevealed = ref(false)
 const localMastered = ref(false)
+const isTargeted = ref(false)
+
+function syncTargeted() {
+  if (typeof window === 'undefined') return
+  const rawHash = window.location.hash
+  if (!rawHash || rawHash.length <= 1) {
+    isTargeted.value = false
+    return
+  }
+  try {
+    isTargeted.value = decodeURIComponent(rawHash.slice(1)) === props.id
+  } catch {
+    isTargeted.value = rawHash.slice(1) === props.id
+  }
+}
 
 onMounted(() => {
   ctx?.registerId(props.id)
+  syncTargeted()
+  window.addEventListener('hashchange', syncTargeted)
 })
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('hashchange', syncTargeted)
+  }
+})
+
+function handleReviewClick(event: MouseEvent) {
+  if (
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    event.button !== 0 ||
+    !props.reviewHref
+  ) {
+    return
+  }
+  const base = site.value.base || '/'
+  const fromPath = normalizeDocPath(route.path, base)
+  const targetPath = normalizeDocPath(props.reviewHref, base)
+  if (fromPath && targetPath && fromPath !== targetPath) {
+    setExerciseReturn({
+      fromPath,
+      exerciseId: props.id,
+      exerciseNum: String(props.num),
+      exerciseTitle: props.title,
+      targetPath
+    })
+  }
+}
 
 const isRevealed = computed(() =>
   ctx ? ctx.revealedIds.value.has(props.id) : localRevealed.value
@@ -62,7 +112,7 @@ function handleToggleMastered() {
     :id="id"
     v-show="isVisible"
     class="exercise-card"
-    :class="{ 'is-mastered': isMastered }"
+    :class="{ 'is-mastered': isMastered, 'is-targeted': isTargeted }"
   >
     <div class="exercise-head">
       <div class="exercise-title-row">
@@ -105,7 +155,7 @@ function handleToggleMastered() {
         <slot name="answer" />
       </div>
       <div v-if="resolvedReviewHref" class="answer-review">
-        <a :href="resolvedReviewHref" class="review-link">
+        <a :href="resolvedReviewHref" class="review-link" @click="handleReviewClick">
           <span>{{ reviewLabel || '回看知识点' }}</span>
           <span class="review-arrow" aria-hidden="true">→</span>
         </a>
@@ -127,7 +177,8 @@ function handleToggleMastered() {
     box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.exercise-card:target {
+.exercise-card:target,
+.exercise-card.is-targeted {
   border-color: var(--vp-c-brand-1);
   box-shadow: 0 0 0 3px var(--vp-c-brand-soft);
 }

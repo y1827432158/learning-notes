@@ -6,7 +6,7 @@
 
 ## 习题一：电学基础与无源器件 {#set-1}
 
-<ExerciseItem id="s1-q1" num="01" title="电流符号和单位">
+<ExerciseItem id="s1-q1" num="01" title="电流符号和单位" review-href="/embedded/hardware-circuit-basics#current-charge">
 <template #answer>
 
 - **符号**：$I$
@@ -15,7 +15,7 @@
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q2" num="02" title="电压符号和单位">
+<ExerciseItem id="s1-q2" num="02" title="电压符号和单位" review-href="/embedded/hardware-circuit-basics#voltage">
 <template #answer>
 
 - **符号**：$U$
@@ -24,7 +24,7 @@
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q3" num="03" title="电阻符号和单位">
+<ExerciseItem id="s1-q3" num="03" title="电阻符号和单位" review-href="/embedded/hardware-circuit-basics#resistance">
 <template #answer>
 
 - **符号**：$R$
@@ -33,7 +33,7 @@
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q4" num="04" title="什么是直流电？什么是交流电？写出各自的英文简称">
+<ExerciseItem id="s1-q4" num="04" title="什么是直流电？什么是交流电？写出各自的英文简称" review-href="/embedded/hardware-circuit-basics#ac-dc">
 <template #answer>
 
 - **直流电（DC）**：大小和方向不随时间变化
@@ -42,7 +42,7 @@
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q5" num="05" title="什么是强电？什么是弱电？">
+<ExerciseItem id="s1-q5" num="05" title="什么是强电？什么是弱电？" review-href="/embedded/hardware-circuit-basics#safe-voltage">
 <template #answer>
 
 - **强电**：传递能量
@@ -51,7 +51,7 @@
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q6" num="06" title="我国家用电源的电压是多少？国家标准规定的交流、直流安全电压各是多少？">
+<ExerciseItem id="s1-q6" num="06" title="我国家用电源的电压是多少？国家标准规定的交流、直流安全电压各是多少？" review-href="/embedded/hardware-circuit-basics#safe-voltage">
 <template #answer>
 
 - **我国家用电源电压**：`220V`
@@ -60,7 +60,7 @@
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q7" num="07" title="欧姆定律" review-href="/embedded/hardware-circuit-basics#_1-欧姆定律">
+<ExerciseItem id="s1-q7" num="07" title="欧姆定律" review-href="/embedded/hardware-circuit-basics#ohms-law">
 <template #answer>
 
 $$
@@ -70,7 +70,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q8" num="08" title="功率的单位以及计算公式">
+<ExerciseItem id="s1-q8" num="08" title="功率的单位以及计算公式" review-href="/embedded/hardware-circuit-basics#power-calc">
 <template #answer>
 
 - **单位**：`W`（瓦特）
@@ -79,7 +79,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q9" num="09" title="热量（能量）的单位以及计算公式（焦耳定律）">
+<ExerciseItem id="s1-q9" num="09" title="热量（能量）的单位以及计算公式（焦耳定律）" review-href="/embedded/hardware-circuit-basics#joule-law">
 <template #answer>
 
 - **单位**：`J`（焦耳）
@@ -88,7 +88,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q10" num="10" title="购买电阻器应该关注哪些参数">
+<ExerciseItem id="s1-q10" num="10" title="购买电阻器应该关注哪些参数" review-href="/embedded/hardware-circuit-basics#resistor-params">
 <template #answer>
 
 1. 阻值
@@ -98,7 +98,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q11" num="11" title="读出如下电阻的值" score="20 分" review-href="/embedded/hardware-circuit-basics#_3-阻值识别">
+<ExerciseItem id="s1-q11" num="11" title="读出如下电阻的值" score="20 分" review-href="/embedded/hardware-circuit-basics#resistor-reading">
 
 ![贴片电阻读数题图](./images/01-01.webp)
 
@@ -114,7 +114,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q12" num="12" title="电容器的功能">
+<ExerciseItem id="s1-q12" num="12" title="电容器的功能" review-href="/embedded/hardware-circuit-basics#capacitor-features">
 <template #answer>
 
 充电、放电；隔直、通交。
@@ -122,7 +122,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q13" num="13" title="购买电容器要关注哪些参数">
+<ExerciseItem id="s1-q13" num="13" title="购买电容器要关注哪些参数" review-href="/embedded/hardware-circuit-basics#capacitor-params">
 <template #answer>
 
 1. 容量
@@ -132,7 +132,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q14" num="14" title="读出如下电容的容量">
+<ExerciseItem id="s1-q14" num="14" title="读出如下电容的容量" review-href="/embedded/hardware-circuit-basics#capacitor-reading">
 
 ![电容容量读数题图](./images/01-02.webp)
 
@@ -146,7 +146,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s1-q15" num="15" title="计算下面三个点的电压" score="10 分">
+<ExerciseItem id="s1-q15" num="15" title="计算下面三个点的电压" score="10 分" review-href="/embedded/hardware-circuit-basics#series-parallel">
 
 ![三点电压计算电路图](./images/01-03.webp)
 
@@ -161,7 +161,7 @@ $$
 
 ## 习题二：半导体器件与电路计算 {#set-2}
 
-<ExerciseItem id="s2-q1" num="01" title="继电器的作用">
+<ExerciseItem id="s2-q1" num="01" title="继电器的作用" review-href="/embedded/hardware-circuit-basics#relay-function">
 <template #answer>
 
 开关，小电流控制大电流。
@@ -169,7 +169,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s2-q2" num="02" title="二极管有什么特点">
+<ExerciseItem id="s2-q2" num="02" title="二极管有什么特点" review-href="/embedded/hardware-circuit-basics#diode-features">
 <template #answer>
 
 单向导通。
@@ -177,7 +177,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s2-q3" num="03" title="什么是 N 型半导体，什么是 P 型半导体">
+<ExerciseItem id="s2-q3" num="03" title="什么是 N 型半导体，什么是 P 型半导体" review-href="/embedded/hardware-circuit-basics#diode-principle">
 <template #answer>
 
 - **N 型**：掺杂了磷原子的硅晶体，带负电
@@ -186,7 +186,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s2-q4" num="04" title="三极管有什么功能">
+<ExerciseItem id="s2-q4" num="04" title="三极管有什么功能" review-href="/embedded/hardware-circuit-basics#bjt-function">
 <template #answer>
 
 开关、放大。
@@ -194,7 +194,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s2-q5" num="05" title="三极管的三个极">
+<ExerciseItem id="s2-q5" num="05" title="三极管的三个极" review-href="/embedded/hardware-circuit-basics#bjt-structure">
 <template #answer>
 
 - **基极**：`b`
@@ -204,7 +204,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s2-q6" num="06" title="NPN 型三极管和 PNP 型三极管，导通条件分别是什么，电流方向分别是什么">
+<ExerciseItem id="s2-q6" num="06" title="NPN 型三极管和 PNP 型三极管，导通条件分别是什么，电流方向分别是什么" review-href="/embedded/hardware-circuit-basics#bjt-structure">
 <template #answer>
 
 - **NPN**：基极接高电平导通，电流方向从集电极、基极到发射极
@@ -213,7 +213,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s2-q7" num="07" title="金属氧化物场效应晶体管的三个极">
+<ExerciseItem id="s2-q7" num="07" title="金属氧化物场效应晶体管的三个极" review-href="/embedded/hardware-circuit-basics#mosfet-structure">
 <template #answer>
 
 - **栅极**：`g`
@@ -223,7 +223,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s2-q8" num="08" title="NMOS 和 PMOS 的导通条件是什么，电流方向分别是什么">
+<ExerciseItem id="s2-q8" num="08" title="NMOS 和 PMOS 的导通条件是什么，电流方向分别是什么" review-href="/embedded/hardware-circuit-basics#mosfet-structure">
 <template #answer>
 
 - **NMOS**：栅极接高电平导通，电流方向从漏极到源极
@@ -232,7 +232,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s2-q9" num="09" title="现有 LED，工作电压 2V，工作电流 10mA，有 5V 电源供电，点亮该 LED 需要串联多大的电阻？" review-href="/embedded/hardware-circuit-basics#_2-普通电阻应用">
+<ExerciseItem id="s2-q9" num="09" title="现有 LED，工作电压 2V，工作电流 10mA，有 5V 电源供电，点亮该 LED 需要串联多大的电阻？" review-href="/embedded/hardware-circuit-basics#normal-resistor-app">
 <template #answer>
 
 $$
@@ -242,7 +242,7 @@ $$
 </template>
 </ExerciseItem>
 
-<ExerciseItem id="s2-q10" num="10" title="写出以下符号对应的半导体器件">
+<ExerciseItem id="s2-q10" num="10" title="写出以下符号对应的半导体器件" review-href="/embedded/hardware-circuit-basics#semiconductors">
 
 ![半导体器件符号识别题图](./images/02-01.webp)
 
