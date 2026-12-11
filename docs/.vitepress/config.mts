@@ -9,7 +9,68 @@ export default defineConfig({
   lastUpdated: true,
 
   markdown: {
-    math: true
+    math: true,
+    config(md) {
+      md.core.ruler.push('doc_figure_caption', (state) => {
+        const tokens = state.tokens
+        const figurePattern = /^(图\s*\d+(?:\.\d+)?)(?:\s+(.*))?$/
+
+        for (let i = 0; i < tokens.length - 2; i++) {
+          const open = tokens[i]
+          const inline = tokens[i + 1]
+          const close = tokens[i + 2]
+
+          if (
+            open.type !== 'paragraph_open' ||
+            inline.type !== 'inline' ||
+            close.type !== 'paragraph_close'
+          ) {
+            continue
+          }
+
+          const children = inline.children
+          if (!children || children.length !== 1 || children[0].type !== 'image') {
+            continue
+          }
+
+          const imgToken = children[0]
+          const altText = (
+            imgToken.content ||
+            imgToken.children?.map((child) => child.content).join('') ||
+            ''
+          ).trim()
+          const match = altText.match(figurePattern)
+          if (!match) continue
+
+          const figNum = match[1].replace(/\s+/, ' ')
+          const figTitle = (match[2] || '').trim()
+
+          open.type = 'figure_open'
+          open.tag = 'figure'
+          open.hidden = false
+          open.attrSet('class', 'doc-figure')
+
+          close.type = 'figure_close'
+          close.tag = 'figure'
+          close.hidden = false
+
+          const captionOpen = new state.Token('figcaption_open', 'figcaption', 1)
+          captionOpen.attrSet('class', 'doc-figcaption')
+
+          const captionContent = new state.Token('html_inline', '', 0)
+          const escapedNum = md.utils.escapeHtml(figNum)
+          const escapedTitle = md.utils.escapeHtml(figTitle)
+          captionContent.content = escapedTitle
+            ? `<span class="doc-figure-num">${escapedNum}</span> ${escapedTitle}`
+            : `<span class="doc-figure-num">${escapedNum}</span>`
+
+          const captionClose = new state.Token('figcaption_close', 'figcaption', -1)
+
+          tokens.splice(i + 2, 0, captionOpen, captionContent, captionClose)
+          i += 5
+        }
+      })
+    }
   },
 
   themeConfig: {
